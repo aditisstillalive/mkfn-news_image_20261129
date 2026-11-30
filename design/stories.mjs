@@ -11,10 +11,10 @@ export default {
   numbers: [
     { value: '184/350', label: 'seats for PP + Vox in Spain', story: 'spain' },
     { value: '54.3%', label: 'Swiss yes to easier arms exports', story: 'swiss' },
-    { value: '3', label: 'tankers Iran says hit mines in Hormuz', story: 'hormuz' },
+    { value: '1,017', label: 'Ukrainian drones Moscow says it downed', story: 'ukraine' },
+    { value: '3rd', label: 'tanker Iran says hit a mine near Hormuz', story: 'hormuz' },
     { value: '70+', label: 'killed in Myanmar airstrikes, opposition says', story: 'myanmar' },
     { value: '6,025', label: 'Ebola deaths in DR Congo, govt data', story: 'ebola' },
-    { value: '1,017', label: 'Ukrainian drones Moscow says it downed', story: 'ukraine' },
   ],
 
   heroes: [
@@ -29,7 +29,7 @@ export default {
       ],
     },
     {
-      id: 'gaza', art: 'gaza', region: 'MEA', place: 'Jerusalem', lat: 31.5, lon: 34.45, time: '20:20', badge: '2+',
+      id: 'gaza', art: 'gaza', region: 'MEA', place: 'Gaza Strip', lat: 31.5, lon: 34.45, time: '20:20', badge: '2+',
       headline: 'Israel clears first foreign force for Gaza',
       fact: 'Security cabinet approves a pilot of the international stabilisation force, with one task: disarming Hamas. Troops likely in January.',
       sources: [
@@ -72,8 +72,8 @@ export default {
     },
     {
       id: 'hormuz', tier: 2, region: 'MEA', place: 'Strait of Hormuz', lat: 26.37, lon: 56.38, badge: '2+',
-      headline: 'Iran: 3 tankers hit mines in Hormuz',
-      fact: 'IRGC says all caught fire; unconfirmed.',
+      headline: 'Iran: third tanker hits Hormuz mine',
+      fact: 'IRGC claim, not independently confirmed.',
       sources: [
         { outlet: 'Anadolu', url: 'https://aa.com.tr/en/middle-east/iran-says-third-oil-tanker-caught-fire-after-hitting-mine-in-strait-of-hormuz/4142383', date: '2026-11-30' },
         { outlet: 'Al Jazeera', url: 'https://www.aljazeera.com/news/liveblog/2026/11/29/iran-war-live-tanker-on-fire-in-hormuz-as-fighting-in-yemen-continues', date: '2026-11-29' },
@@ -196,7 +196,7 @@ export default {
       ],
     },
     {
-      id: 'swiss2', tier: 3, region: 'EUR', place: 'Bern', badge: '2+',
+      id: 'swiss2', tier: 3, region: 'EUR', place: 'Bern', lat: 46.95, lon: 7.45, badge: '2+',
       headline: 'Swiss also', fact: 'back fireworks curbs, reject VAT rise.',
       sources: [
         { outlet: 'swissinfo', url: 'https://www.swissinfo.ch/eng/votes/november-29-2026-votes-the-results-from-across-switzerland/92368582', date: '2026-11-29' },
@@ -204,19 +204,17 @@ export default {
       ],
     },
     {
-      id: 'crete', tier: 3, region: 'EUR', place: 'Crete', lat: 35.34, lon: 25.14, badge: '2+',
-      headline: 'Crete:', fact: '190 more migrants rescued; ~2,500 on island.',
+      id: 'crete', tier: 3, region: 'EUR', place: 'Crete', lat: 35.34, lon: 25.14, badge: 'official',
+      headline: 'Crete:', fact: 'coastguard rescues 190 more; ~2,500 now on island, minister says.',
       sources: [
-        { outlet: 'Reuters', url: 'https://www.aljazeera.com/news/2026/11/29/rescuers-save-over-1000-refugees-and-migrants-off-greeces-crete', date: '2026-11-29' },
-        { outlet: 'GreekReporter', url: 'https://greekreporter.com/2026/11/29/migrants-rescued-off-crete/', date: '2026-11-29' },
+        { outlet: 'Al Jazeera, Reuters', url: 'https://www.aljazeera.com/news/2026/11/29/rescuers-save-over-1000-refugees-and-migrants-off-greeces-crete', date: '2026-11-29' },
       ],
     },
     {
-      id: 'lee', tier: 3, region: 'ASIA', place: 'Seoul', lat: 37.57, lon: 126.98, badge: '2+',
-      headline: 'S. Korea’s Lee:', fact: 'US alliance and autonomy "not in conflict".',
+      id: 'lee', tier: 3, region: 'ASIA', place: 'Seoul', lat: 37.57, lon: 126.98, badge: 'reported',
+      headline: 'S. Korea’s Lee:', fact: 'US alliance and autonomy "not mutually exclusive".',
       sources: [
         { outlet: 'Korea Herald', url: 'https://koreaherald.com/article/10953012', date: '2026-11-29' },
-        { outlet: 'Seoul Economic Daily', url: 'https://en.sedaily.com/politics/2026/11/30/lee-signals-he-will-appoint-special-counsel-himself', date: '2026-11-30' },
       ],
     },
     {
@@ -335,7 +333,7 @@ export default {
       'Georgia pro-EU mass rally: 28 Nov',
       'Falklands drilling ruling vs Argentina: 28 Nov',
       'Putin unveils nuclear submarine: 27 Nov',
-      'Amazon global strike began: 27 Nov',
+      'Uganda starts mRNA Ebola vaccine trial: 28 Nov',
       'Victoria’s new premier sworn in: 30 Nov',
     ],
   },

@@ -25,24 +25,48 @@ export function renderPage(d, map) {
   const briefs = d.stories.filter((s) => s.tier === 3);
   const timed = all.filter((s) => s.time).sort((a, b) => a.time.localeCompare(b.time));
 
-  const pins = all
-    .filter((s) => s.lat != null)
-    .map((s) => {
-      const [x, y] = map.pin(s.lon, s.lat);
-      const r = s.n <= 3 ? 9 : 6.5;
-      return `<g transform="translate(${x},${y})"><circle r="${r}" fill="${REGIONS[s.region].color}" stroke="#fffaf0" stroke-width="1.4"/>` +
-        `<text y="${s.n <= 3 ? 3.6 : 2.9}" class="pint${s.n <= 3 ? ' big' : ''}">${s.n}</text></g>`;
+  // pins: start at the true spot, push apart until none overlap, keep inside the map; a tick leads back to the true spot
+  const MW = d.layout.map.w, MH = d.layout.map.h;
+  const P = all.filter((s) => s.lat != null).map((s) => {
+    const [x, y] = map.pin(s.lon, s.lat);
+    return { s, x0: x, y0: y, x, y, r: s.n <= 3 ? 9 : 6.5 };
+  });
+  for (let it = 0; it < 400; it++) {
+    let moved = false;
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+      const a = P[i], b = P[j];
+      let dx = b.x - a.x, dy = b.y - a.y;
+      const need = a.r + b.r + 1.2, dist = Math.hypot(dx, dy);
+      if (dist >= need) continue;
+      if (dist < 0.01) { dx = 1; dy = 0.3; }
+      const len = Math.hypot(dx, dy), push = (need - dist) / 2 + 0.05;
+      a.x -= (dx / len) * push; a.y -= (dy / len) * push;
+      b.x += (dx / len) * push; b.y += (dy / len) * push;
+      moved = true;
+    }
+    for (const p of P) {
+      p.x = Math.min(MW - p.r - 1, Math.max(p.r + 1, p.x));
+      p.y = Math.min(MH - p.r - 1, Math.max(p.r + 1, p.y));
+    }
+    if (!moved) break;
+  }
+  const pins = P
+    .map((p) => {
+      const off = Math.hypot(p.x - p.x0, p.y - p.y0) > 2;
+      const tick = off ? `<line x1="${p.x0.toFixed(1)}" y1="${p.y0.toFixed(1)}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}" stroke="#3b342b" stroke-width=".9"/><circle cx="${p.x0.toFixed(1)}" cy="${p.y0.toFixed(1)}" r="1.6" fill="#3b342b"/>` : '';
+      return { tick, pin: `<g transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)})"><circle r="${p.r}" fill="${REGIONS[p.s.region].color}" stroke="#fffaf0" stroke-width="1.4"/>` +
+        `<text y="${p.s.n <= 3 ? 3.6 : 2.9}" class="pint${p.s.n <= 3 ? ' big' : ''}">${p.s.n}</text></g>` };
     })
-    // draw small pins first, heroes on top
-    .reverse()
-    .join('');
+    // ticks under all pins; small pins first, heroes on top
+    .reverse();
+  const pinSvg = pins.map((p) => p.tick).join('') + pins.map((p) => p.pin).join('');
 
   const hour = (t) => { const [h, m] = t.split(':').map(Number); return (h + m / 60) / 24; };
   const TLW = d.layout.map.w;
   const tl = timed.map((s, i) => {
     const x = Math.round(hour(s.time) * (TLW - 20) + 10);
     const lane = i % 2;
-    return `<g transform="translate(${x},${lane ? 26 : 12})"><line y1="${lane ? -6 : 0}" y2="${lane ? 0 : 8}" stroke="#8b8172"/>` +
+    return `<g transform="translate(${x},${lane ? 30 : 10})"><line y1="${lane ? -10 : 0}" y2="${lane ? 0 : 10}" stroke="#8b8172"/>` +
       `<circle r="6" fill="${REGIONS[s.region].color}"/><text y="2.6" class="pint">${s.n}</text></g>`;
   }).join('');
   const ticks = [0, 3, 6, 9, 12, 15, 18, 21, 24].map((h) => {
@@ -121,7 +145,7 @@ export function renderPage(d, map) {
       <svg width="${d.layout.map.w}" height="${d.layout.map.h}" viewBox="0 0 ${d.layout.map.w} ${d.layout.map.h}" style="display:block;background:#e4ebee;border-radius:3px">
         <path d="${map.grat}" fill="none" stroke="#cfd9de" stroke-width=".6"/>
         <path d="${map.land}" fill="#d8cfbd" stroke="#b8ac94" stroke-width=".5"/>
-        ${pins}
+        ${pinSvg}
       </svg>
       <div class="maplab">Timeline, 29 Nov · UTC, approx. · where sources give a time</div>
       <svg width="${TLW}" height="48" viewBox="0 0 ${TLW} 48" style="display:block">
@@ -133,9 +157,9 @@ export function renderPage(d, map) {
     </div>
   </section>
   <section class="low">
-    ${[0, 1, 2, 3].map((c) => `<div>${briefs.filter((_, i) => Math.floor((i * 4) / briefs.length) === c).map((s) => `<div class="brief">${num(s.n, s.region)}<div><b>${esc(s.headline)}</b> ${esc(s.fact)} ${badge(s)}<span class="src">${esc(s.sources[0].outlet)}</span></div></div>`).join('')}</div>`).join('')}
+    ${[0, 1, 2, 3].map((c) => `<div>${briefs.filter((_, i) => Math.floor((i * 4) / briefs.length) === c).map((s) => `<div class="brief">${num(s.n, s.region)}<div><b>${esc(s.headline)}</b> ${esc(s.fact)} ${badge(s)}<span class="src">${esc(s.sources[0].outlet)}${s.sources.length > 1 ? ` +${s.sources.length - 1}` : ''}</span></div></div>`).join('')}</div>`).join('')}
   </section>
   <div class="check"><h4>Date check</h4>${esc(d.dateCheck.intro)} ${d.dateCheck.items.map((x) => `<span class="x">${esc(x)}</span>`).join(' ')}</div>
-  <footer><span>${esc(d.footer)}</span><span>${all.length} stories · each sourced to a report of 29 Nov 2026</span></footer>
+  <footer><span>${esc(d.footer)}</span><span>${all.length} stories · each with a source dated 29 Nov 2026</span></footer>
   </div></body></html>`;
 }

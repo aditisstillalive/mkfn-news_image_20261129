@@ -19,6 +19,7 @@ const problems = [];
 all.forEach((s, i) => {
   if (!s.sources?.length) problems.push(`#${i + 1} ${s.headline}: no source`);
   for (const src of s.sources ?? []) if (!/^2026-11-(29|30)$/.test(src.date)) problems.push(`#${i + 1} ${s.headline}: source dated ${src.date}`);
+  if (!(s.sources ?? []).some((src) => src.date === '2026-11-29')) problems.push(`#${i + 1} ${s.headline}: no source dated 29 Nov`);
   if (!['2+', 'official', 'reported'].includes(s.badge)) problems.push(`#${i + 1} ${s.headline}: badge ${s.badge}`);
   if (s.badge === '2+' && new Set(s.sources.map((x) => x.outlet)).size < 2) problems.push(`#${i + 1} ${s.headline}: badge 2+ with one outlet`);
 });
@@ -46,7 +47,7 @@ const map = {
   pin: (lon, lat) => projection([lon, lat]).map((v) => Math.round(v * 10) / 10),
   inset([[lon0, lat0], [lon1, lat1]], w, h) {
     const box = { type: 'Feature', geometry: { type: 'MultiPoint', coordinates: [[lon0, lat0], [lon1, lat1]] } };
-    const pr = geoMercator().fitSize([w, h], box);
+    const pr = geoMercator().fitSize([w, h], box).clipExtent([[-2, -2], [w + 2, h + 2]]);
     const pa = geoPath(pr);
     return { land: pa(land50), borders: pa(borders50), p: (lon, lat) => pr([lon, lat]).map((v) => Math.round(v * 10) / 10) };
   },
