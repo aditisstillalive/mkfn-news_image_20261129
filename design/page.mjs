@@ -123,7 +123,7 @@ export function renderPage(d, map) {
         <path d="${map.land}" fill="#d8cfbd" stroke="#b8ac94" stroke-width=".5"/>
         ${pins}
       </svg>
-      <div class="maplab">Timeline, 29 Nov · UTC</div>
+      <div class="maplab">Timeline, 29 Nov · UTC, approx. · where sources give a time</div>
       <svg width="${TLW}" height="48" viewBox="0 0 ${TLW} 48" style="display:block">
         <line x1="10" x2="${TLW - 10}" y1="20" y2="20" stroke="#5b5347" stroke-width="1.5"/>${ticks}${tl}
       </svg>
